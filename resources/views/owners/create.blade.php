@@ -1,0 +1,49 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center mb-4">
+                <a href="{{ route('owners.index') }}" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i> Batal</a>
+                <h4 class="mb-0">Tambah Perusahaan / Owner</h4>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form action="{{ route('owners.store') }}" method="POST">
+                        @csrf
+                        
+                        <h6 class="fw-bold mt-2 mb-3 border-bottom pb-2">Identitas Usaha</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Nama Perusahaan / Usaha <span class="text-danger">*</span></label>
+                            <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama') }}" placeholder="Contoh: PT. Logistik Pro" required>
+                            @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <h6 class="fw-bold mt-4 mb-3 border-bottom pb-2">Informasi Rekening Bank Pembayaran</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nama Bank <span class="text-danger">*</span></label>
+                                <input type="text" name="nama_bank" class="form-control @error('nama_bank') is-invalid @enderror" value="{{ old('nama_bank') }}" placeholder="Contoh: BCA / Mandiri / BRI" required>
+                                @error('nama_bank') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nomor Rekening <span class="text-danger">*</span></label>
+                                <input type="text" name="no_rek" class="form-control @error('no_rek') is-invalid @enderror" value="{{ old('no_rek') }}" placeholder="Contoh: 1234567890" required>
+                                @error('no_rek') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Atas Nama Pemilik Rekening <span class="text-danger">*</span></label>
+                            <input type="text" name="atas_nama" class="form-control @error('atas_nama') is-invalid @enderror" value="{{ old('atas_nama') }}" placeholder="Contoh: Budi Santoso" required>
+                            @error('atas_nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Simpan Profil Perusahaan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
