@@ -58,7 +58,7 @@ class InvoiceController extends Controller
         $trips = collect();
 
         // Jika user memfilter pencarian trip sebelum membuat invoice
-        if ($request->has('proyek') || $request->has('tanggal') || $request->has('jenis_jasa')) {
+        if ($request->has('proyek') || $request->has('tanggal_awal') || $request->has('tanggal_akhir') || $request->has('jenis_jasa')) {
             $query = Trip::with([
                 'proyekLokasi.proyek',
                 'proyekLokasi.lokasiProyek',
@@ -66,17 +66,22 @@ class InvoiceController extends Controller
                 'jenisJasa'
             ])->whereNull('invoice_id');
 
-            if ($request->tanggal) {
-                $query->whereDate('tanggal_bongkar', $request->tanggal);
+            if ($request->filled('tanggal_awal') && $request->filled('tanggal_akhir')) {
+                $query->whereDate('tanggal_bongkar', '>=', $request->tanggal_awal)
+                      ->whereDate('tanggal_bongkar', '<=', $request->tanggal_akhir);
+            } elseif ($request->filled('tanggal_awal')) {
+                $query->whereDate('tanggal_bongkar', '>=', $request->tanggal_awal);
+            } elseif ($request->filled('tanggal_akhir')) {
+                $query->whereDate('tanggal_bongkar', '<=', $request->tanggal_akhir);
             }
 
-            if ($request->proyek) {
+            if ($request->filled('proyek')) {
                 $query->whereHas('proyekLokasi', function ($q) use ($request) {
                     $q->where('proyek_id', $request->proyek);
                 });
             }
 
-            if ($request->jenis_jasa) {
+            if ($request->filled('jenis_jasa')) {
                 $query->where('jenis_jasa_id', $request->jenis_jasa);
             }
 
@@ -94,7 +99,9 @@ class InvoiceController extends Controller
         $request->validate([
             'owner_id' => 'required|exists:owners,id',
             'trip_ids' => 'required|array|min:1',
-            'trip_ids.*' => 'exists:trips,id'
+            'trip_ids.*' => 'exists:trips,id',
+            'nama_ttd' => 'nullable|string|max:255',
+            'kepada_custom' => 'nullable|string|max:255'
         ], [
             'owner_id.required' => 'Pilih Perusahaan / Owner untuk diterbitkan invoice ini.',
             'trip_ids.required' => 'Pilih minimal 1 trip untuk dijadikan invoice.',
@@ -172,6 +179,8 @@ class InvoiceController extends Controller
                 'total_harga' => $totalHargaBersih, // Ini harga yang sudah dipotong
                 'is_potong_material' => $isPotongMaterial,
                 'total_potongan' => $totalPotongan,
+                'nama_ttd' => $request->nama_ttd,
+                'kepada_custom' => $request->kepada_custom,
                 'status' => 'draft'
             ]);
 
@@ -286,7 +295,9 @@ class InvoiceController extends Controller
             'tanggal_invoice' => 'required|date',
             'owner_id' => 'required|exists:owners,id',
             'trip_ids' => 'required|array|min:1',
-            'trip_ids.*' => 'exists:trips,id'
+            'trip_ids.*' => 'exists:trips,id',
+            'nama_ttd' => 'nullable|string|max:255',
+            'kepada_custom' => 'nullable|string|max:255'
         ], [
             'nama_invoice.required' => 'Nomor Invoice tidak boleh kosong.',
             'nama_invoice.unique' => 'Nomor Invoice sudah digunakan.',
@@ -332,7 +343,9 @@ class InvoiceController extends Controller
                 'total_kubikasi' => $totalVolumeBaru,
                 'total_harga' => $totalHargaBersih,
                 'is_potong_material' => $isPotongMaterial,
-                'total_potongan' => $totalPotongan
+                'total_potongan' => $totalPotongan,
+                'nama_ttd' => $request->nama_ttd,
+                'kepada_custom' => $request->kepada_custom
             ]);
 
             // 4. REFRESH RIWAYAT HARGA (Hapus yang lama, insert yang baru)

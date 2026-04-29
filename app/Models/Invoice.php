@@ -17,7 +17,9 @@ class Invoice extends Model
         'status',
         'catatan',
         'is_potong_material',
-        'total_potongan'
+        'total_potongan',
+        'nama_ttd',
+        'kepada_custom'
     ];
 
     public function proyek()

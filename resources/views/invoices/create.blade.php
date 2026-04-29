@@ -19,9 +19,13 @@
         <div class="card-body">
             <form method="GET" action="{{ route('invoices.create') }}">
                 <div class="row align-items-end">
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label">Tanggal Pelaksanaan</label>
-                        <input type="date" name="tanggal" class="form-control" value="{{ request('tanggal') }}">
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Tanggal Awal</label>
+                        <input type="date" name="tanggal_awal" class="form-control" value="{{ request('tanggal_awal') }}">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Tanggal Akhir</label>
+                        <input type="date" name="tanggal_akhir" class="form-control" value="{{ request('tanggal_akhir') }}">
                     </div>
                     <div class="col-md-3 mb-3">
                         <label class="form-label">Proyek Tujuan</label>
@@ -55,7 +59,7 @@
     </div>
 
     <!-- Tampilkan Tabel Jika Ada Data -->
-    @if(request()->has('proyek') || request()->has('tanggal') || request()->has('jenis_jasa'))
+    @if(request()->has('proyek') || request()->has('tanggal_awal') || request()->has('tanggal_akhir') || request()->has('jenis_jasa'))
         <div class="card shadow-sm">
             <div class="card-header bg-white fw-bold">2. Pilih Trip & Generate Invoice</div>
             <div class="card-body">
@@ -77,6 +81,22 @@
                                 @endforeach
                             </select>
                             @error('owner_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Nama Penandatangan Invoice <span class="text-muted">(Opsional)</span></label>
+                            <input type="text" name="nama_ttd" class="form-control @error('nama_ttd') is-invalid @enderror" value="{{ old('nama_ttd') }}" placeholder="Kosongkan jika menggunakan nama pemilik perusahaan bawaan">
+                            @error('nama_ttd')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ubah Tujuan Invoice (Kepada) <span class="text-muted">(Opsional)</span></label>
+                            <input type="text" name="kepada_custom" class="form-control @error('kepada_custom') is-invalid @enderror" value="{{ old('kepada_custom') }}" placeholder="INI YANG DI UBAH (Kosongkan jika menggunakan nama proyek bawan)">
+                            @error('kepada_custom')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>

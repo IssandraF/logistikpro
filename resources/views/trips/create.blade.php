@@ -83,13 +83,13 @@
             <div class="col-md-4">
                 <div class="mb-3">
                     <label>Harga Trip (Satuan)</label>
-                    <input type="text" id="harga_trip" class="form-control" readonly placeholder="0">
+                    <input type="number" name="harga_trip" id="harga_trip" class="form-control" placeholder="0">
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="mb-3">
                     <label>Harga Material (Satuan)</label>
-                    <input type="text" id="harga_material" class="form-control" readonly placeholder="0">
+                    <input type="number" name="harga_material" id="harga_material" class="form-control" placeholder="0">
                 </div>
             </div>
             <div class="col-md-4">
@@ -135,31 +135,38 @@
 </div>
 
 <script>
-    function updateHarga() {
+    function updateHargaFromSelect() {
         const proyek = document.getElementById('proyek_lokasi_id');
         const kuari = document.getElementById('lokasi_kuari_id');
-        const volumeInput = document.getElementById('volume');
 
         // Ambil data-harga dari option yang terpilih
         const hargaTrip = parseFloat(proyek.options[proyek.selectedIndex]?.dataset?.harga) || 0;
         const hargaMaterial = parseFloat(kuari.options[kuari.selectedIndex]?.dataset?.harga) || 0;
+
+        // Tampilkan harga satuan (raw number karena input type="number")
+        document.getElementById('harga_trip').value = hargaTrip;
+        document.getElementById('harga_material').value = hargaMaterial;
+        
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        const volumeInput = document.getElementById('volume');
+        const hargaTripInput = document.getElementById('harga_trip');
+        const hargaTrip = parseFloat(hargaTripInput.value) || 0;
         const volume = parseFloat(volumeInput.value) || 0;
 
-        // Tampilkan harga satuan
-        document.getElementById('harga_trip').value = hargaTrip.toLocaleString('id-ID');
-        document.getElementById('harga_material').value = hargaMaterial.toLocaleString('id-ID');
-
-        // Hitung total: (Harga Trip + Harga Material) * Volume
-        // Sesuaikan rumus ini jika total hanya berdasarkan salah satu harga
+        // Hitung total: Harga Trip * Volume
         const total = hargaTrip * volume;
 
         document.getElementById('total_harga').value = total.toLocaleString('id-ID');
     }
 
     // Pasang Event Listener
-    document.getElementById('proyek_lokasi_id').addEventListener('change', updateHarga);
-    document.getElementById('lokasi_kuari_id').addEventListener('change', updateHarga);
-    document.getElementById('volume').addEventListener('input', updateHarga);
+    document.getElementById('proyek_lokasi_id').addEventListener('change', updateHargaFromSelect);
+    document.getElementById('lokasi_kuari_id').addEventListener('change', updateHargaFromSelect);
+    document.getElementById('volume').addEventListener('input', calculateTotal);
+    document.getElementById('harga_trip').addEventListener('input', calculateTotal);
 
     document.getElementById('jenis_jasa_id').addEventListener('change', function() {
         const jenisJasaId = this.value;
@@ -167,7 +174,8 @@
         
         // Reset the dropdown
         proyekLokasiSelect.innerHTML = '<option value="">-- pilih --</option>';
-        updateHarga(); // Reset harga since the selection is reset
+        updateHargaFromSelect(); // Reset harga since the selection is reset
+
         
         if(jenisJasaId) {
             fetch(`/api/proyek-lokasis?jenis_jasa_id=${jenisJasaId}`)

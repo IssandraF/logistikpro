@@ -56,7 +56,7 @@
             <div class="row mb-4 bg-light p-3 rounded">
                 <div class="col-md-6">
                     <label for="grup_mobil_id" class="form-label fw-bold text-primary">Tagihkan/Bayarkan Kepada Grup Vendor: <span class="text-danger">*</span></label>
-                    <select name="grup_mobil_id" class="form-select border-primary" required>
+                    <select name="grup_mobil_id" id="grupMobilSelect" class="form-select border-primary" required>
                         <option value="">-- Pilih Grup Vendor Penerima Pendapatan --</option>
                         @foreach($grups as $grup)
                             <option value="{{ $grup->id }}">{{ $grup->nama_grup }} (PIC: {{ $grup->nama_pic }})</option>
@@ -65,12 +65,15 @@
                 </div>
                 <div class="col-md-6 d-flex align-items-end">
                     <button type="submit" class="btn btn-success w-100">
-                        Buat Rincian Tagihan (Lanjut ke Harga Bayar) <i class="bi bi-arrow-right"></i>
+                        Buat Rincian Tagihan (Lanjut ke Kalkulasi) <i class="bi bi-arrow-right"></i>
                     </button>
                 </div>
             </div>
 
-            <h5 class="mb-3">Daftar Trip Belum Dibayar</h5>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Daftar Trip Belum Dibayar</h5>
+                <span class="badge bg-primary fs-6 px-3 py-2" id="selectedCount">0 Trip Terpilih</span>
+            </div>
             <div class="table-responsive">
                 <table class="table table-bordered table-hover" id="tripTable">
                     <thead class="table-light">
@@ -91,7 +94,7 @@
                         @foreach($trips as $trip)
                         <tr>
                             <td class="text-center">
-                                <input class="form-check-input trip-checkbox" type="checkbox" name="trip_ids[]" value="{{ $trip->id }}">
+                                <input class="form-check-input trip-checkbox" type="checkbox" name="trip_ids[]" value="{{ $trip->id }}" data-plat="{{ $trip->plat_nomor }}">
                             </td>
                             <td class="text-center">{{ \Carbon\Carbon::parse($trip->tanggal_muat)->format('d/m/Y') }}</td>
                             <td class="text-center">{{ \Carbon\Carbon::parse($trip->tanggal_bongkar)->format('d/m/Y') }}</td>
@@ -112,12 +115,56 @@
 
 @push('scripts')
 <script>
+    function updateSelectedCount() {
+        let count = document.querySelectorAll('.trip-checkbox:checked').length;
+        document.getElementById('selectedCount').textContent = count + ' Trip Terpilih';
+    }
+
+    // Attach to manual checkbox clicks
+    document.querySelectorAll('.trip-checkbox').forEach(function(cb) {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+
     document.getElementById('checkAll').addEventListener('change', function(e) {
         let checkboxes = document.querySelectorAll('.trip-checkbox');
         checkboxes.forEach(function(cb) {
             cb.checked = e.target.checked;
         });
+        updateSelectedCount();
     });
+
+    document.getElementById('grupMobilSelect').addEventListener('change', function(e) {
+        let vendorId = this.value;
+        if (!vendorId) return;
+
+        fetch(`/api/grup-mobil/${vendorId}/plat-nomors`)
+            .then(response => response.json())
+            .then(plates => {
+                let checkboxes = document.querySelectorAll('.trip-checkbox');
+                let foundMatch = false;
+                checkboxes.forEach(function(cb) {
+                    if (plates.includes(cb.getAttribute('data-plat'))) {
+                        cb.checked = true;
+                        foundMatch = true;
+                    } else {
+                        cb.checked = false; 
+                    }
+                });
+                
+                if (foundMatch) {
+                    let allChecked = Array.from(checkboxes).every(cb => cb.checked);
+                    document.getElementById('checkAll').checked = allChecked;
+                } else {
+                    document.getElementById('checkAll').checked = false;
+                }
+                
+                updateSelectedCount();
+            })
+            .catch(error => console.error('Error fetching plat nomors:', error));
+    });
+
+    // Run once on load just in case
+    updateSelectedCount();
 </script>
 @endpush
 @else

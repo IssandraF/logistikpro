@@ -14,10 +14,10 @@
         document.documentElement.setAttribute('data-bs-theme', getPreferredTheme());
     </script>
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Ubuntu -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -27,35 +27,42 @@
     <style>
         /* CSS Variables - Tema Terang (Light Mode Default) */
         :root {
-            --app-bg: #f5f7fa;
+            --app-bg: #f2edf3;
             --sidebar-bg: #ffffff;
-            --sidebar-text: #4b5563;
-            --sidebar-hover: #f3f4f6;
-            --sidebar-active-bg: #eff6ff;
-            --sidebar-active-text: #2563eb;
-            --sidebar-border: #e5e7eb;
-            --navbar-bg: rgba(255, 255, 255, 0.85); /* Glassmorphism */
+            --sidebar-text: #3e4b5b;
+            --sidebar-hover: #fcfcfc;
+            --sidebar-active-bg: rgba(218, 140, 255, 0.1); /* light purple bg for active menu */
+            --sidebar-active-text: #b66dff;
+            --sidebar-border: #ebedf2;
+            --navbar-bg: rgba(255, 255, 255, 0.9);
             --navbar-text: #1f2937;
             --card-bg: #ffffff;
-            --card-border: #f3f4f6;
-            --soft-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-            --header-font: 'Inter', sans-serif;
+            --card-border: transparent;
+            --header-font: 'Ubuntu', sans-serif;
+            --primary-purple: #b66dff;
+            --primary-gradient: linear-gradient(to right, #da8cff, #9a55ff);
+            --primary-gradient-hover: linear-gradient(to right, #cf77ff, #893bff);
+            --soft-shadow: 0px 4px 15px rgba(0, 0, 0, 0.05);
+            --soft-shadow-hover: 0px 8px 25px rgba(154, 85, 255, 0.2);
         }
 
         /* CSS Variables - Tema Gelap (Dark Mode) */
         [data-bs-theme="dark"] {
-            --app-bg: #0f172a;
-            --sidebar-bg: #1e293b;
-            --sidebar-text: #cbd5e1;
-            --sidebar-hover: #334155;
-            --sidebar-active-bg: #2563eb;
-            --sidebar-active-text: #ffffff;
-            --sidebar-border: #334155;
-            --navbar-bg: rgba(30, 41, 59, 0.85);
-            --navbar-text: #f8fafc;
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --soft-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --app-bg: #1c1c1f;
+            --sidebar-bg: #27272b;
+            --sidebar-text: #c0c0c0;
+            --sidebar-hover: #313136;
+            --sidebar-active-bg: rgba(182, 109, 255, 0.15);
+            --sidebar-active-text: #d4a3ff;
+            --sidebar-border: #313136;
+            --navbar-bg: rgba(39, 39, 43, 0.95);
+            --navbar-text: #ffffff;
+            --card-bg: #27272b;
+            --card-border: transparent;
+            --primary-gradient: linear-gradient(to right, #b46bda, #7d3fdb); /* Slightly dimmer for dark mode */
+            --primary-gradient-hover: linear-gradient(to right, #c17ce8, #884beb);
+            --soft-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
+            --soft-shadow-hover: 0px 8px 25px rgba(182, 109, 255, 0.3);
         }
 
         /* Global Typography & Body */
@@ -64,42 +71,88 @@
             background-color: var(--app-bg);
             color: var(--navbar-text);
             transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Override Bootstrap Primary Colors Globally */
+        .btn-primary, .bg-primary {
+            background: var(--primary-gradient) !important;
+            border: none !important;
+            color: white !important;
+        }
+        .btn-primary:hover {
+            background: var(--primary-gradient-hover) !important;
+            transform: translateY(-1px);
+            box-shadow: var(--soft-shadow-hover);
+        }
+        .text-primary {
+            color: var(--primary-purple) !important;
+        }
+        .border-primary {
+            border-color: var(--primary-purple) !important;
+        }
+        .badge.bg-primary {
+            background: var(--primary-gradient) !important;
+            color: white !important;
+            border: none !important;
+        }
+        .table-primary {
+            background-color: var(--sidebar-active-bg) !important;
         }
 
         /* Aesthetics Khusus Card & Elemen Form */
         .card {
             background-color: var(--card-bg);
             border: 1px solid var(--card-border) !important;
-            border-radius: 12px;
+            border-radius: 15px; /* Lebih membulat */
             box-shadow: var(--soft-shadow) !important;
             transition: all 0.3s ease;
         }
         .card-header {
             background-color: transparent !important;
-            border-bottom: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--sidebar-border);
+            padding: 1.5rem 1.5rem 1rem 1.5rem;
+        }
+        .card-body {
+            padding: 1.5rem;
         }
         
         .form-control, .form-select {
             border-radius: 8px;
             padding: 0.6rem 1rem;
+            border: 1px solid var(--sidebar-border);
+            background-color: var(--card-bg);
+            color: var(--navbar-text);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(182, 109, 255, 0.25);
         }
         
         .btn {
             border-radius: 8px;
             font-weight: 500;
             padding: 0.5rem 1.25rem;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
         }
 
         /* Navbar Glassmorphism */
         .navbar-custom {
             background-color: var(--navbar-bg) !important;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--sidebar-border);
             color: var(--navbar-text);
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.02);
+            padding-top: 15px;
+            padding-bottom: 15px;
         }
-        .navbar-custom .navbar-brand, .navbar-custom .nav-link, .navbar-custom .navbar-toggler-icon {
+        .navbar-custom .navbar-brand {
+            color: var(--primary-purple) !important;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+        .navbar-custom .nav-link, .navbar-custom .navbar-toggler-icon {
             color: var(--navbar-text) !important;
         }
 
@@ -127,35 +180,35 @@
             text-decoration: none;
             display: flex;
             align-items: center;
-            padding: 10px 16px;
+            padding: 12px 20px;
             border-radius: 8px;
-            margin: 4px 16px;
+            margin: 4px 15px;
             transition: all 0.2s ease;
             font-weight: 500;
         }
 
         .sidebar-container h6 {
-            color: #94a3b8;
+            color: #bba8bf;
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.08rem;
             font-weight: 700;
             margin-top: 1.5rem;
             margin-bottom: 0.5rem;
+            padding-left: 15px;
         }
 
         .sidebar-container a:hover {
-            background-color: var(--sidebar-hover);
-            color: var(--navbar-text) !important;
+            color: var(--primary-purple) !important;
         }
 
         /* State Active untuk Menu */
         .sidebar-container a.active, 
-        .sidebar-container a.fw-bold.text-primary,
         .sidebar-container a.active-menu {
-            background-color: var(--sidebar-active-bg) !important;
-            color: var(--sidebar-active-text) !important;
+            background: var(--primary-gradient) !important;
+            color: white !important;
             font-weight: 600 !important;
+            box-shadow: var(--soft-shadow-hover);
         }
 
         /* Collapsible Menu Styles */
@@ -168,23 +221,37 @@
             transition: transform 0.3s ease;
         }
         .custom-collapse-menu a {
-            padding: 6px 16px;
+            padding: 8px 16px;
             font-size: 0.9em;
             margin: 2px 16px;
             background-color: transparent !important;
+            box-shadow: none !important;
+            color: var(--sidebar-text) !important;
+            font-weight: 400 !important;
         }
         .custom-collapse-menu a:hover {
-            background-color: transparent !important;
-            color: var(--sidebar-active-text) !important;
+            color: var(--primary-purple) !important;
             transform: translateX(4px);
         }
         .custom-collapse-menu a.active-submenu {
-            color: var(--sidebar-active-text) !important;
-            font-weight: 700;
+            color: var(--primary-purple) !important;
+            font-weight: 600 !important;
+            position: relative;
+        }
+        .custom-collapse-menu a.active-submenu::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--primary-purple);
         }
 
         .content {
-            padding: 24px;
+            padding: 30px;
             width: 100%;
         }
 
@@ -205,10 +272,25 @@
             }
         }
 
+        /* Khusus DataTables agar menyatu dengan border-radius baru */
+        .table {
+            color: var(--navbar-text);
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: var(--primary-gradient) !important;
+            color: white !important;
+            border: none;
+            border-radius: 5px;
+        }
+        table.dataTable tbody tr {
+            background-color: transparent;
+        }
+
         /* Mode Cetak (Print) */
         @media print {
             body { background: #fff !important; color: #000 !important; }
             .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+            .btn-primary, .bg-primary { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; }
         }
     </style>
 </head>

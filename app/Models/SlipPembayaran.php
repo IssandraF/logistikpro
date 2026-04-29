@@ -15,6 +15,7 @@ class SlipPembayaran extends Model
         'potongan_kasbon',
         'potongan_material',
         'total_bersih_dibayar',
+        'sisa_kasbon_setelah_bayar',
         'status',
     ];
 

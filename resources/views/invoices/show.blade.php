@@ -31,7 +31,7 @@
     $sortedSummary = $invoice->trips->sortBy(function($item) {
         return \Carbon\Carbon::parse($item->tanggal_bongkar)->timestamp;
     })->groupBy(function($item) {
-        return \Carbon\Carbon::parse($item->tanggal_muat)->format('Y-m-d') . '|' . \Carbon\Carbon::parse($item->tanggal_bongkar)->format('Y-m-d') . '|' . $item->proyek_lokasi_id . '|' . $item->lokasi_kuari_id;
+        return \Carbon\Carbon::parse($item->tanggal_muat)->format('Y-m-d') . '|' . \Carbon\Carbon::parse($item->tanggal_bongkar)->format('Y-m-d') . '|' . $item->proyek_lokasi_id;
     });
 @endphp
 
@@ -72,7 +72,7 @@
     <table class="info-table" style="width: 100%; margin-bottom: 20px; border: none;">
         <tr>
             <td style="width: 15%; border: none; padding: 4px;"><strong>Kepada</strong></td>
-            <td style="width: 35%; border: none; padding: 4px;">: {{ mb_strtoupper($invoice->proyek->nama_proyek ?? 'PT. WIRA AGUNG') }}</td>
+            <td style="width: 35%; border: none; padding: 4px;">: {{ mb_strtoupper($invoice->kepada_custom ?: ($invoice->proyek->nama_proyek ?? 'PT. WIRA AGUNG')) }}</td>
             <td style="width: 20%; border: none; padding: 4px;"><strong>Nomor</strong></td>
             <td style="width: 30%; border: none; padding: 4px;">: {{ $invoice->nama_invoice }}</td>
         </tr>
@@ -104,7 +104,7 @@
                 $ugSummary = $invoice->trips->sortBy(function($item) {
                     return \Carbon\Carbon::parse($item->tanggal_bongkar)->timestamp;
                 })->groupBy(function($item) {
-                    return \Carbon\Carbon::parse($item->tanggal_muat)->format('Y-m-d') . '|' . \Carbon\Carbon::parse($item->tanggal_bongkar)->format('Y-m-d') . '|' . $item->proyek_lokasi_id . '|' . $item->lokasi_kuari_id;
+                    return \Carbon\Carbon::parse($item->tanggal_muat)->format('Y-m-d') . '|' . \Carbon\Carbon::parse($item->tanggal_bongkar)->format('Y-m-d') . '|' . $item->proyek_lokasi_id;
                 });
                 $noUg = 1;
                 $lastDateUg = null; // Track The Output Date
@@ -115,18 +115,18 @@
                     $bongkarDate = \Carbon\Carbon::parse($items->first()->tanggal_bongkar);
                     
                     $displayDate = ($currentDateCombo !== $lastDateUg) ? \Carbon\Carbon::parse($items->first()->tanggal_muat)->format('d/m/y') . '<br>' . $bongkarDate->locale('id')->translatedFormat('d M Y') : '';
-                    $borderTop = ($currentDateCombo !== $lastDateUg && $noUg > 1) ? 'border-top: 1px solid #000;' : '';
+                    $borderTop = ($currentDateCombo !== $lastDateUg && $noUg > 1) ? 'border-top: 2px solid #000 !important;' : '';
                     $lastDateUg = $currentDateCombo;
                 @endphp
                 <tr>
                     <td class="text-center" style="{{ $borderTop }}">{{ $noUg++ }}</td>
                     <td class="text-center" style="{{ $borderTop }}">{!! $displayDate !!}</td>
                     <td class="text-center" style="{{ $borderTop }}">{{ $items->first()->proyekLokasi->lokasiProyek->nama_lokasi ?? '-' }}</td>
-                    <td class="text-center">UG - {{ $items->first()->lokasiKuari->nama_lokasi ?? '-' }}</td>
-                    <td class="text-center">{{ $items->count() }} Rit</td>
-                    <td class="text-center">{{ number_format($items->sum('volume'), 2, ',', '.') }}</td>
-                    <td class="text-right">{{ number_format($items->first()->harga_trip, 0, ',', '.') }}</td>
-                    <td class="text-right">{{ number_format($items->sum('total_harga'), 0, ',', '.') }}</td>
+                    <td class="text-center" style="{{ $borderTop }}">UG - {{ $items->pluck('lokasiKuari.nama_lokasi')->filter()->unique()->implode(', ') ?: '-' }}</td>
+                    <td class="text-center" style="{{ $borderTop }}">{{ $items->count() }} Rit</td>
+                    <td class="text-center" style="{{ $borderTop }}">{{ number_format($items->sum('volume'), 2, ',', '.') }}</td>
+                    <td class="text-right" style="{{ $borderTop }}">{{ number_format($items->first()->harga_trip, 0, ',', '.') }}</td>
+                    <td class="text-right" style="{{ $borderTop }}">{{ number_format($items->sum('total_harga'), 0, ',', '.') }}</td>
                 </tr>
             @endforeach
             
@@ -172,7 +172,7 @@
         <div style="flex: 1; text-align: center;">
             {{ \Carbon\Carbon::parse($invoice->tanggal_invoice)->locale('id')->translatedFormat('l, d F Y') }}<br>
             Hormat kami,<br><br><br><br>
-            <strong>{{ strtoupper($owner->nama ?? 'Pimpinan Perusahaan') }}</strong>
+            <strong>{{ strtoupper($invoice->nama_ttd ?: ($owner->nama ?? 'Pimpinan Perusahaan')) }}</strong>
         </div>
     </div>
 
@@ -217,7 +217,7 @@
     <table class="info-table" style="width: 100%; margin-bottom: 20px; border: none;">
         <tr>
             <td width="10%" style="border: none; padding: 2px;">Kepada</td>
-            <td width="50%" style="border: none; padding: 2px;">: <span class="font-bold">{{ mb_strtoupper($invoice->proyek->nama_proyek ?? 'PT. WIRA AGUNG') }}</span></td>
+            <td width="50%" style="border: none; padding: 2px;">: <span class="font-bold">{{ mb_strtoupper($invoice->kepada_custom ?: ($invoice->proyek->nama_proyek ?? 'PT. WIRA AGUNG')) }}</span></td>
             <td width="10%" class="text-right" style="border: none; padding: 2px;">Nomor</td>
             <td width="50%" style="border: none; padding: 2px;">: {{ $invoice->nama_invoice }}</td>
         </tr>
@@ -255,7 +255,7 @@
                     $bongkarDate = \Carbon\Carbon::parse($items->first()->tanggal_bongkar);
                     
                     $displayDate = ($currentDateCombo !== $lastDateCbm) ? \Carbon\Carbon::parse($items->first()->tanggal_muat)->translatedFormat('l, d M Y') . '<br>' . $bongkarDate->translatedFormat('l, d M Y') : '';
-                    $borderTop = ($currentDateCombo !== $lastDateCbm && $noSummary > 1) ? 'border-top: 1px solid #000;' : '';
+                    $borderTop = ($currentDateCombo !== $lastDateCbm && $noSummary > 1) ? 'border-top: 2px solid #000 !important;' : '';
                     $lastDateCbm = $currentDateCombo;
                 @endphp
                 <tr>
@@ -314,7 +314,7 @@
             <td style="width: 30%; text-align: center; border: none;">
                 {{ \Carbon\Carbon::parse($invoice->tanggal_invoice)->locale('id')->translatedFormat('l, d F Y') }}<br>
                 Hormat kami,<br><br><br><br><br>
-                <strong>{{ strtoupper($owner->nama ?? 'Pimpinan Perusahaan') }}</strong><br>
+                <strong>{{ strtoupper($invoice->nama_ttd ?: ($owner->nama ?? 'Pimpinan Perusahaan')) }}</strong><br>
             </td>
         </tr>
     </table>

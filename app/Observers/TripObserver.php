@@ -29,6 +29,15 @@ class TripObserver
     }
 
     /**
+     * Before Trip Updated
+     */
+    public function updating(Trip $trip): void
+    {
+        // total harga trip berdasarkan volume
+        $trip->total_harga = $trip->volume * $trip->harga_trip;
+    }
+
+    /**
      * After Trip Updated
      */
     public function updated(Trip $trip): void

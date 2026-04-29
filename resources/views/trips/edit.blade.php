@@ -84,20 +84,20 @@
             <div class="col-md-4">
                 <div class="mb-3">
                     <label>Harga Trip (Satuan)</label>
-                    <input type="text" id="harga_trip" class="form-control" readonly value="{{ number_format($trip->harga_trip, 0, ',', '.') }}">
+                    <input type="number" name="harga_trip" id="harga_trip" class="form-control" value="{{ $trip->harga_trip }}">
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="mb-3">
                     <label>Harga Material (Satuan)</label>
-                    <input type="text" id="harga_material" class="form-control" readonly value="{{ number_format($trip->harga_material, 0, ',', '.') }}">
+                    <input type="number" name="harga_material" id="harga_material" class="form-control" value="{{ $trip->harga_material }}">
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="mb-3">
                     <label><strong>Estimasi Total</strong></label>
                     <input type="text" id="total_harga" class="form-control" style="font-weight: bold; color: blue;" readonly value="{{ number_format($trip->total_harga, 0, ',', '.') }}">
-                    <small class="text-muted">Total otomatis direkalkulasi jika volume berubah</small>
+                    <small class="text-muted">Total otomatis direkalkulasi jika volume atau harga berubah</small>
                 </div>
             </div>
         </div>
@@ -147,22 +147,20 @@
 </div>
 
 <script>
-    // Ambil base harga dari database
-    const baseHargaTrip = {{ $trip->harga_trip }};
-    const baseHargaMaterial = {{ $trip->harga_material }};
-
     function updateHarga() {
         const volumeInput = document.getElementById('volume');
+        const hargaTripInput = document.getElementById('harga_trip');
         const volume = parseFloat(volumeInput.value) || 0;
+        const hargaTrip = parseFloat(hargaTripInput.value) || 0;
 
-        // Hitung total: (Biasanya dalam logistik, yang dikalikan volume adalah Material atau Trip. Atau bisa dua-duanya. 
-        // Asumsi di sini, volume dikali harga trip) - SESUAIKAN JIKA RUMUS BERBEDA
-        const total = baseHargaTrip * volume;
+        // Hitung total
+        const total = hargaTrip * volume;
 
         document.getElementById('total_harga').value = total.toLocaleString('id-ID');
     }
 
     document.getElementById('volume').addEventListener('input', updateHarga);
+    document.getElementById('harga_trip').addEventListener('input', updateHarga);
 
     function previewImage(input) {
         const preview = document.getElementById('preview_do');

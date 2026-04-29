@@ -55,7 +55,7 @@ class TripController extends Controller
         }
         
         $perPage = min((int) $request->input('per_page', 10), 100); // DoS limit cap 100
-        $trips = $query->latest('tanggal_bongkar')->latest('id')->paginate($perPage)->appends($request->query());
+        $trips = $query->orderBy('plat_nomor', 'asc')->orderBy('tanggal_bongkar', 'asc')->latest('id')->paginate($perPage)->appends($request->query());
 
         // Dropdown lists
         $proyeks = Proyek::all();
@@ -63,6 +63,136 @@ class TripController extends Controller
         $kuaris = LokasiKuari::all();
 
         return view('trips.index', compact('trips', 'proyeks', 'lokasiProyeks', 'kuaris'));
+    }
+
+    public function print(Request $request)
+    {
+        $query = Trip::with([
+            'proyekLokasi.proyek',
+            'proyekLokasi.lokasiProyek',
+            'lokasiKuari',
+            'jenisJasa',
+            'invoice'
+        ]);
+
+        $selectedProyek = null;
+        $selectedLokasi = null;
+        $selectedKuari = null;
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_bongkar', [$request->start_date, $request->end_date]);
+        }
+
+        if ($request->filled('proyek_id') || $request->filled('lokasi_proyek_id')) {
+            $query->whereHas('proyekLokasi', function($q) use($request){
+                if ($request->filled('proyek_id')) {
+                    $q->where('proyek_id', $request->proyek_id);
+                }
+                if ($request->filled('lokasi_proyek_id')) {
+                    $q->where('lokasi_proyek_id', $request->lokasi_proyek_id);
+                }
+            });
+            if ($request->filled('proyek_id')) {
+                $selectedProyek = Proyek::find($request->proyek_id);
+            }
+            if ($request->filled('lokasi_proyek_id')) {
+                $selectedLokasi = \App\Models\LokasiProyek::find($request->lokasi_proyek_id);
+            }
+        }
+
+        if ($request->filled('lokasi_kuari_id')) {
+            $query->where('lokasi_kuari_id', $request->lokasi_kuari_id);
+            $selectedKuari = LokasiKuari::find($request->lokasi_kuari_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use($search){
+                $q->where('plat_nomor', 'like', "%{$search}%")
+                  ->orWhereHas('proyekLokasi.proyek', function($sq) use($search){
+                      $sq->where('nama_proyek', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('proyekLokasi.lokasiProyek', function($sq) use($search){
+                      $sq->where('nama_lokasi', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        if ($request->sort_by == 'input') {
+            $query->orderBy('id', 'asc');
+        } else {
+            $query->orderBy('plat_nomor', 'asc');
+        }
+        
+        $trips = $query->get();
+
+        return view('trips.print', compact('trips', 'selectedProyek', 'selectedLokasi', 'selectedKuari'));
+    }
+
+    public function exportExcelRekap(Request $request)
+    {
+        $query = Trip::with([
+            'proyekLokasi.proyek',
+            'proyekLokasi.lokasiProyek',
+            'lokasiKuari',
+            'jenisJasa',
+            'invoice'
+        ]);
+
+        $selectedProyek = null;
+        $selectedLokasi = null;
+        $selectedKuari = null;
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_bongkar', [$request->start_date, $request->end_date]);
+        }
+
+        if ($request->filled('proyek_id') || $request->filled('lokasi_proyek_id')) {
+            $query->whereHas('proyekLokasi', function($q) use($request){
+                if ($request->filled('proyek_id')) {
+                    $q->where('proyek_id', $request->proyek_id);
+                }
+                if ($request->filled('lokasi_proyek_id')) {
+                    $q->where('lokasi_proyek_id', $request->lokasi_proyek_id);
+                }
+            });
+            if ($request->filled('proyek_id')) {
+                $selectedProyek = Proyek::find($request->proyek_id);
+            }
+            if ($request->filled('lokasi_proyek_id')) {
+                $selectedLokasi = \App\Models\LokasiProyek::find($request->lokasi_proyek_id);
+            }
+        }
+
+        if ($request->filled('lokasi_kuari_id')) {
+            $query->where('lokasi_kuari_id', $request->lokasi_kuari_id);
+            $selectedKuari = LokasiKuari::find($request->lokasi_kuari_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use($search){
+                $q->where('plat_nomor', 'like', "%{$search}%")
+                  ->orWhereHas('proyekLokasi.proyek', function($sq) use($search){
+                      $sq->where('nama_proyek', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('proyekLokasi.lokasiProyek', function($sq) use($search){
+                      $sq->where('nama_lokasi', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        if ($request->sort_by == 'input') {
+            $query->orderBy('id', 'asc');
+        } else {
+            $query->orderBy('plat_nomor', 'asc');
+        }
+        
+        $trips = $query->get();
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\TripRekapExport($trips, $selectedProyek, $selectedLokasi, $selectedKuari, $request->search), 
+            'Rekap_Trip_' . date('Ymd_His') . '.xlsx'
+        );
     }
 
     public function create()
@@ -113,8 +243,8 @@ class TripController extends Controller
             'jenis_jasa_id' => $request->jenis_jasa_id,
             'plat_nomor' => $request->plat_nomor,
             'volume' => $request->volume,
-            'harga_trip' => $proyekLokasi->harga_trip_default,
-            'harga_material' => $kuari->harga_material_default,
+            'harga_trip' => $request->harga_trip ?? $proyekLokasi->harga_trip_default,
+            'harga_material' => $request->harga_material ?? $kuari->harga_material_default,
             'bukti_do' => $bukti
         ]);
 
@@ -173,10 +303,6 @@ class TripController extends Controller
                 ->store('bukti_do','public');
         }
 
-        // Fetch updated references to recalculate prices if they changed
-        $proyekLokasi = ProyekLokasi::findOrFail($request->proyek_lokasi_id);
-        $kuari = LokasiKuari::findOrFail($request->lokasi_kuari_id);
-
         $trip->update([
             'tanggal_muat' => $request->tanggal_muat,
             'tanggal_bongkar' => $request->tanggal_bongkar,
@@ -185,8 +311,8 @@ class TripController extends Controller
             'jenis_jasa_id' => $request->jenis_jasa_id,
             'plat_nomor' => $request->plat_nomor,
             'volume' => $request->volume,
-            'harga_trip' => $proyekLokasi->harga_trip_default, // Update price if location changed
-            'harga_material' => $kuari->harga_material_default, // Update material price if kuari changed
+            'harga_trip' => $request->harga_trip ?? $trip->harga_trip,
+            'harga_material' => $request->harga_material ?? $trip->harga_material,
             'bukti_do' => $bukti
         ]);
 

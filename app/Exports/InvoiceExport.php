@@ -151,7 +151,6 @@ class InvoiceMainSheet implements WithTitle, WithColumnWidths, WithEvents
                         Carbon::parse($t->tanggal_muat)->format('Y-m-d')
                         . '|' . Carbon::parse($t->tanggal_bongkar)->format('Y-m-d')
                         . '|' . $t->proyek_lokasi_id
-                        . '|' . $t->lokasi_kuari_id
                     );
 
                 $row      = 6;
@@ -166,7 +165,7 @@ class InvoiceMainSheet implements WithTitle, WithColumnWidths, WithEvents
                     $lastDateCombo = $currentDateCombo;
 
                     $material = $this->isUG
-                        ? 'UG - ' . ($items->first()->lokasiKuari->nama_lokasi ?? '-')
+                        ? 'UG - ' . ($items->pluck('lokasiKuari.nama_lokasi')->filter()->unique()->implode(', ') ?: '-')
                         : 'CBM';
 
                     $ws->setCellValue("A{$row}", $no++);
@@ -292,7 +291,7 @@ class InvoiceMainSheet implements WithTitle, WithColumnWidths, WithEvents
                 $ws->setCellValue('F' . ($bankRow + 1), 'Hormat kami,');
                 $ttdNameRow = $bankRow + 5;
                 $ws->mergeCells("F{$ttdNameRow}:H{$ttdNameRow}");
-                $ws->setCellValue("F{$ttdNameRow}", strtoupper($owner->nama ?? 'Pimpinan Perusahaan'));
+                $ws->setCellValue("F{$ttdNameRow}", strtoupper($invoice->nama_ttd ?: ($owner->nama ?? 'Pimpinan Perusahaan')));
                 $ws->getStyle("F{$ttdNameRow}")->getFont()->setBold(true);
 
                 // Center alignment kolom F-H untuk area TTD

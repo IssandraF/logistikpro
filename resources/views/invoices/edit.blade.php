@@ -63,6 +63,22 @@
                         </div>
                     </div>
 
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Nama Penandatangan Invoice <span class="text-muted">(Opsional)</span></label>
+                        <input type="text" name="nama_ttd" class="form-control @error('nama_ttd') is-invalid @enderror" value="{{ old('nama_ttd', $invoice->nama_ttd) }}" placeholder="Kosongkan jika menggunakan nama pemilik perusahaan bawaan">
+                        @error('nama_ttd')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Ubah Tujuan Invoice (Kepada) <span class="text-muted">(Opsional)</span></label>
+                        <input type="text" name="kepada_custom" class="form-control @error('kepada_custom') is-invalid @enderror" value="{{ old('kepada_custom', $invoice->kepada_custom) }}" placeholder="INI YANG DI UBAH (Kosongkan jika menggunakan nama proyek bawaan)">
+                        @error('kepada_custom')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <div class="alert alert-secondary mb-4 border-1 border-secondary">
                         <div class="form-check form-switch fs-5 mb-2">
                             <input class="form-check-input" type="checkbox" id="is_potong_material" name="is_potong_material" value="1" 

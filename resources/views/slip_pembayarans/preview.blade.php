@@ -100,27 +100,14 @@
                     <span class="fw-bold fs-6 text-danger" id="grandTotalMaterial">- Rp 0</span>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label text-danger">Potongan Kas Bon (Maks Rp {{ number_format($sisa_kasbon, 0, ',', '.') }}):</label>
-                    <div class="input-group">
-                        <span class="input-group-text text-danger bg-white border-danger">- Rp</span>
-                        <input type="text" id="potongan_kasbon_mask" class="form-control border-danger input-harga-mask text-end text-danger fw-bold" value="0">
-                        <input type="hidden" name="potongan_kasbon" id="potongan_kasbon_real" value="0">
-                    </div>
-                    @error('potongan_kasbon')
-                        <small class="text-danger">{{ $message }}</small>
-                    @enderror
-                </div>
-
-                <hr>
-
                 <div class="d-flex justify-content-between mb-4 bg-white p-3 rounded border">
-                    <span class="fw-bold">Total Bersih (Sopir Terima):</span>
+                    <span class="fw-bold">Total Hak Vendor (Netto):</span>
                     <span class="fw-bold fs-4 text-success" id="grandTotalBersih">Rp 0</span>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold fs-5">
-                    <i class="bi bi-wallet2"></i> Proses & Terbitkan Slip
+                <button type="submit" id="btnSubmitForm" class="btn btn-primary w-100 py-3 fw-bold fs-5">
+                    <span id="btnText"><i class="bi bi-wallet2"></i> Proses & Terbitkan Slip</span>
+                    <span id="btnSpinner" class="spinner-border spinner-border-sm d-none ms-2" role="status" aria-hidden="true"></span>
                 </button>
                 <div class="text-center mt-2">
                     <small class="text-muted">Tindakan ini akan mengupdate Saldo Buku Kas otomatis.</small>
@@ -143,10 +130,6 @@
         const grandTotalMaterialEl = document.getElementById('grandTotalMaterial');
         const grandTotalBersihEl = document.getElementById('grandTotalBersih');
         
-        const potonganMask = document.getElementById('potongan_kasbon_mask');
-        const potonganReal = document.getElementById('potongan_kasbon_real');
-        const maksPotongan = {{ $sisa_kasbon }};
-
         function calculateTotals() {
             let totalOngkos = 0;
             let totalPotonganMaterial = 0;
@@ -178,16 +161,7 @@
             grandTotalOngkosEl.textContent = 'Rp ' + formatRupiah(totalOngkos);
             if(grandTotalMaterialEl) grandTotalMaterialEl.textContent = '- Rp ' + formatRupiah(totalPotonganMaterial);
 
-            let potongan = parseFloat(potonganReal.value) || 0;
-            // Prevent potongan exceed
-            if(potongan > maksPotongan) {
-                potongan = maksPotongan;
-                potonganMask.value = formatRupiah(potongan);
-                potonganReal.value = potongan;
-                alert('Potongan melebihi sisa kas bon maksimum!');
-            }
-
-            let bersih = totalOngkos - totalPotonganMaterial - potongan;
+            let bersih = totalOngkos - totalPotonganMaterial;
             grandTotalBersihEl.textContent = 'Rp ' + formatRupiah(bersih);
         }
 
@@ -198,25 +172,29 @@
                 let value = this.value.replace(/[^,\d]/g, '').toString();
                 this.value = formatRupiah(value);
                 
-                if(this.id == 'potongan_kasbon_mask') {
-                    potonganReal.value = this.value.replace(/\./g, '');
-                }
-
                 calculateTotals();
             });
         });
 
         // Initialize calculation once
         calculateTotals();
-        
-        // Block submit if potongan > makspotongan
-        document.getElementById('storeSlipForm').addEventListener('submit', function(e){
-            let potongan = parseFloat(potonganReal.value) || 0;
-            if(potongan > maksPotongan) {
-                e.preventDefault();
-                alert('Gagal! Potongan melebihi saldo kas bon.');
-            }
-        });
+
+        // Loading state on form submit
+        const form = document.getElementById('storeSlipForm');
+        const btnSubmit = document.getElementById('btnSubmitForm');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // If the form is valid, show loading
+                if(form.checkValidity()) {
+                    btnSubmit.disabled = true;
+                    btnText.innerHTML = 'Menyimpan...';
+                    btnSpinner.classList.remove('d-none');
+                }
+            });
+        }
     });
 </script>
 @endpush

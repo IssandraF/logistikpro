@@ -63,4 +63,14 @@ class GrupMobilController extends Controller
         $grupMobil->delete();
         return redirect()->route('grup-mobils.index')->with('success', 'Grup Mobil berhasil dihapus.');
     }
+
+    public function apiGetPlatNomors($id)
+    {
+        // Cari status plat nomor yang pernah dibayarkan melalui grup mobil ini
+        $plates = \App\Models\Trip::whereHas('slipPembayaran', function($q) use ($id) {
+            $q->where('grup_mobil_id', $id);
+        })->pluck('plat_nomor')->unique()->values();
+
+        return response()->json($plates);
+    }
 }
